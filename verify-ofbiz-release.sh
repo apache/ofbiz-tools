@@ -181,7 +181,7 @@ runTests () {
     ./gradle/init-gradle-wrapper.sh
 
     echo "Running tests..."
-    ./gradlew cleanAll loadAll testIntegration
+    ./gradlew --refresh-dependencies cleanAll loadAll testIntegration
 
     cd ..
 }
