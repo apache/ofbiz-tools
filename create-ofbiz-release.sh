@@ -21,8 +21,8 @@
 # Builds, signs and checksums the Apache OFBiz source release archive.
 #
 # The sources are downloaded from the release tags on GitHub, so the
-# "release<version>" tag must already be pushed to both the ofbiz-framework
-# and ofbiz-plugins repositories before running this script.
+# "release<version>" tag must already be pushed to the ofbiz-framework,
+# ofbiz-applications, and ofbiz-plugins repositories before running this script.
 #
 # Usage, from the directory where the release files should be created:
 #   bash /path/to/create-ofbiz-release.sh 24.09.01
@@ -70,19 +70,21 @@ for path in apache-ofbiz-$1 apache-ofbiz-$1.zip apache-ofbiz-$1.zip.asc apache-o
     fi
 done
 
-# Make sure the release tag exists in both repositories before creating anything
-for repo in ofbiz-framework ofbiz-plugins; do
+# Make sure the release tag exists in all three repositories before creating anything
+for repo in ofbiz-framework ofbiz-applications ofbiz-plugins; do
     if ! curl -fsIL -o /dev/null https://github.com/apache/$repo/archive/refs/tags/release$1.tar.gz; then
         echo -e "${RED}Tag release$1 not found in the apache/$repo repository on GitHub${NC}"
         exit 1
     fi
 done
 
-# Download the tagged framework sources and unpack the tagged plugins under plugins/
+# Download the tagged framework sources and unpack tagged applications under applications/ and plugins under plugins/
 echo -e "## Downloading sources for tag ${GRN}release$1${NC} from GitHub"
 mkdir -p apache-ofbiz-$1/
+mkdir -p apache-ofbiz-$1/applications/
 mkdir -p apache-ofbiz-$1/plugins/
 curl -fsSL https://github.com/apache/ofbiz-framework/archive/refs/tags/release$1.tar.gz | tar -xz -C apache-ofbiz-$1/ --strip-components=1
+curl -fsSL https://github.com/apache/ofbiz-applications/archive/refs/tags/release$1.tar.gz | tar -xz -C apache-ofbiz-$1/applications/ --strip-components=1
 curl -fsSL https://github.com/apache/ofbiz-plugins/archive/refs/tags/release$1.tar.gz | tar -xz -C apache-ofbiz-$1/plugins/ --strip-components=1
 
 # Append the plugin-specific part of the plugins LICENSE (everything from the
@@ -101,13 +103,17 @@ rm -f apache-ofbiz-$1/plugins/LICENSE \
       apache-ofbiz-$1/plugins/VERSION \
       apache-ofbiz-$1/plugins/.project \
       apache-ofbiz-$1/plugins/.asf.yaml \
+      apache-ofbiz-$1/applications/.asf.yaml \
+      apache-ofbiz-$1/applications/.gitattributes \
+      apache-ofbiz-$1/applications/.gitignore \
       apache-ofbiz-$1/.asf.yaml \
       apache-ofbiz-$1/.gitattributes \
       apache-ofbiz-$1/.hgignore \
       apache-ofbiz-$1/.pre-commit-config.yaml
 rm -rf apache-ofbiz-$1/.github \
        apache-ofbiz-$1/.devcontainer \
-       apache-ofbiz-$1/plugins/.github
+       apache-ofbiz-$1/plugins/.github \
+       apache-ofbiz-$1/applications/.github
 
 # Switch the README status badge from orange (development) to green (stable release)
 echo "## Marking the release as stable in README.adoc"
