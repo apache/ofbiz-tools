@@ -87,6 +87,12 @@ curl -fsSL https://github.com/apache/ofbiz-framework/archive/refs/tags/release$1
 curl -fsSL https://github.com/apache/ofbiz-applications/archive/refs/tags/release$1.tar.gz | tar -xz -C apache-ofbiz-$1/applications/ --strip-components=1
 curl -fsSL https://github.com/apache/ofbiz-plugins/archive/refs/tags/release$1.tar.gz | tar -xz -C apache-ofbiz-$1/plugins/ --strip-components=1
 
+# Append the application-specific part of the applications LICENSE (everything from the
+# first separator line on) to the framework LICENSE, before the former is removed
+echo "## Merging the applications LICENSE into the framework LICENSE"
+awk '!found && index($0, "=========================================================================") {found=1} found' \
+    apache-ofbiz-$1/applications/LICENSE >> apache-ofbiz-$1/LICENSE
+
 # Append the plugin-specific part of the plugins LICENSE (everything from the
 # first separator line on) to the framework LICENSE, before the former is removed
 echo "## Merging the plugins LICENSE into the framework LICENSE"
