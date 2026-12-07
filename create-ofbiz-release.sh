@@ -103,6 +103,8 @@ rm -f apache-ofbiz-$1/plugins/LICENSE \
       apache-ofbiz-$1/plugins/VERSION \
       apache-ofbiz-$1/plugins/.project \
       apache-ofbiz-$1/plugins/.asf.yaml \
+      apache-ofbiz-$1/applications/LICENSE \
+      apache-ofbiz-$1/applications/NOTICE \
       apache-ofbiz-$1/applications/.asf.yaml \
       apache-ofbiz-$1/applications/.gitattributes \
       apache-ofbiz-$1/applications/.gitignore \
